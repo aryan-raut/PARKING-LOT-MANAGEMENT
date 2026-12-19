@@ -17,61 +17,64 @@ int main(void)
     MYSQL *conn;
     int choice;
 
-    // 1. Initialize MySQL
+    // Initialize MySQL
     conn = mysql_init(NULL);
 
     if (conn == NULL)
     {
-        printf("\nMySQL initialization failed!\n");
+        printf("MySQL initialization failed!\n");
         return 1;
     }
 
-    // 2. Connect to Database
-    if (mysql_real_connect(conn, "localhost", "root", "Aryan@MySQL2026",
-                           "parking_lot", 3306, NULL, 0) == NULL)
+    // Connect to database
+    if (mysql_real_connect(conn,
+                           "localhost",
+                           "root",
+                           "YOUR_PASSWORD",
+                           "parking_lot",
+                           3306,
+                           NULL,
+                           0) == NULL)
     {
-        printf("\nDatabase connection failed!\n");
+        printf("Database connection failed!\n");
         printf("Error: %s\n", mysql_error(conn));
 
         mysql_close(conn);
         return 1;
     }
 
-    
-    printf("   PARKING LOT MANAGEMENT SYSTEM\n");
-    
+    printf("\n========================================\n");
+    printf("     PARKING LOT MANAGEMENT SYSTEM\n");
+    printf("========================================\n");
+    printf("Database connected successfully!\n");
 
-    printf("\nDatabase connected successfully!\n");
-
-
-    // 3. Initialize Parking System
+    // Initialize parking and queue
     initializeSlots();
     initializeQueue();
 
-    // Load existing parking and waiting records from database
+    // Load existing parking and waiting records
     initializeParkingSystem(conn);
 
-
-    // 4. Main Menu
+    // Main menu
     do
     {
-        
-        printf("       PARKING LOT MANAGEMENT\n");
-       
+        printf("\n========================================\n");
+        printf("           MAIN MENU\n");
+        printf("========================================\n");
 
-        printf("\n1. Vehicle Entry");
-        printf("\n2. Vehicle Exit");
-        printf("\n3. Display Parking Slots");
-        printf("\n4. Display Waiting Queue");
-        printf("\n5. Parking History and Reports");
-        printf("\n6. Valet Parking");
-        printf("\n7. Exit");
+        printf("1. Vehicle Entry\n");
+        printf("2. Vehicle Exit\n");
+        printf("3. Display Parking Slots\n");
+        printf("4. Display Waiting Queue\n");
+        printf("5. Reports and History\n");
+        printf("6. Valet Parking\n");
+        printf("7. Exit\n");
 
-        printf("\n\nEnter your choice: ");
+        printf("\nEnter your choice: ");
 
         if (scanf("%d", &choice) != 1)
         {
-            printf("\nInvalid input! Please enter a number.\n");
+            printf("\nInvalid input! Enter a number.\n");
 
             while (getchar() != '\n');
 
@@ -79,7 +82,6 @@ int main(void)
             continue;
         }
 
-        // 5. Execute selected operation
         switch (choice)
         {
             case 1:
@@ -107,20 +109,20 @@ int main(void)
                 break;
 
             case 7:
-                printf("\nThank you for using Parking Lot Management System!\n");
+                printf("\nExiting Parking Lot Management System...\n");
                 break;
 
             default:
-                printf("\nInvalid choice! Please try again.\n");
+                printf("\nInvalid choice! Please select 1-7.\n");
         }
 
     } while (choice != 7);
 
-
-    // 6. Close Database Connection
+    // Close database connection
     mysql_close(conn);
 
-    printf("\nDatabase connection closed successfully!\n");
+    printf("\nDatabase connection closed successfully.\n");
+    printf("Thank you for using our system!\n");
 
     return 0;
 }

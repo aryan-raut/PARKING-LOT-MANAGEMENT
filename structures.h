@@ -4,20 +4,19 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <mysql.h>
+#include <mysql/mysql.h>
 
-// Project Constants
+
+// ================= CONSTANTS =================
+
 #define TOTAL_SLOTS 20
 #define QUEUE_SIZE 10
 #define VALET_SIZE 5
 #define MAX_HISTORY 1000
 
 
-// ========================================
-// COMMON STRUCTURES
-// ========================================
+// ================= VEHICLE STRUCTURE =================
 
-// Vehicle Structure
 struct Vehicle
 {
     char vehicleNo[15];
@@ -25,7 +24,8 @@ struct Vehicle
 };
 
 
-// Parking Slot Structure - M2
+// ================= M2: PARKING STRUCTURES =================
+
 struct Slot
 {
     int slotNo;
@@ -35,7 +35,8 @@ struct Slot
 };
 
 
-// Circular Queue Structure - M3
+// ================= M3: QUEUE STRUCTURE =================
+
 struct CircularQueue
 {
     struct Vehicle vehicles[QUEUE_SIZE];
@@ -44,7 +45,8 @@ struct CircularQueue
 };
 
 
-// Parking History Structure - M5
+// ================= M5: PARKING HISTORY STRUCTURE =================
+
 struct ParkingLog
 {
     int log_id;
@@ -57,7 +59,8 @@ struct ParkingLog
 };
 
 
-// Valet Stack Structure - M6
+// ================= M6: VALET STACK STRUCTURE =================
+
 struct Stack
 {
     struct Vehicle vehicles[VALET_SIZE];
@@ -65,9 +68,7 @@ struct Stack
 };
 
 
-// ========================================
-// M2 - PARKING SLOT MANAGEMENT
-// ========================================
+// ================= M2: PARKING FUNCTION DECLARATIONS =================
 
 void initializeSlots(void);
 void displaySlots(void);
@@ -79,9 +80,7 @@ int countAvailableSlots(void);
 int countOccupiedSlots(void);
 
 
-// ========================================
-// M3 - WAITING QUEUE
-// ========================================
+// ================= M3: QUEUE FUNCTION DECLARATIONS =================
 
 void initializeQueue(void);
 int isEmpty(void);
@@ -93,9 +92,7 @@ int searchQueue(const char vehicleNo[]);
 int peekQueue(struct Vehicle *vehicle);
 
 
-// ========================================
-// M4 - VEHICLE ENTRY AND EXIT
-// ========================================
+// ================= M4: VEHICLE MANAGEMENT FUNCTION DECLARATIONS =================
 
 void initializeParkingSystem(MYSQL *conn);
 void vehicleEntry(MYSQL *conn);
@@ -104,9 +101,7 @@ int checkDuplicateVehicle(const char vehicleNo[]);
 int calculateFee(const char vehicleType[], time_t entryTime, time_t exitTime);
 
 
-// ========================================
-// M5 - PARKING HISTORY AND REPORTS
-// ========================================
+// ================= M5: REPORT FUNCTION DECLARATIONS =================
 
 void reportsMenu(MYSQL *conn);
 void loadParkingHistory(MYSQL *conn);
@@ -119,15 +114,14 @@ void quickSort(int low, int high);
 int partition(int low, int high);
 
 
-// ========================================
-// M6 - VALET PARKING
-// ========================================
+// ================= M6: VALET FUNCTION DECLARATIONS =================
 
 void initializeStack(struct Stack *s);
 int isStackEmpty(struct Stack *s);
 int isStackFull(struct Stack *s);
 int push(struct Stack *s, struct Vehicle vehicle);
 int pop(struct Stack *s, struct Vehicle *vehicle);
+int searchValetVehicle(struct Stack *s, const char vehicleNo[]);
 void displayStack(struct Stack *s);
 int removeVehicle(struct Stack *s, const char vehicleNo[]);
 void valetMenu(void);
