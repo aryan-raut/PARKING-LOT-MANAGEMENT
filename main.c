@@ -30,7 +30,7 @@ int main(void)
     if (mysql_real_connect(conn,
                            "localhost",
                            "root",
-                           "YOUR_PASSWORD",
+                           "Aryan@MySQL2026",
                            "parking_lot",
                            3306,
                            NULL,
