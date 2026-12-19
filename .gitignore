@@ -1,0 +1,17 @@
+# Compiled files
+*.exe
+*.o
+*.out
+
+# Debug files
+*.log
+
+# Environment variables and credentials
+.env
+config.local.h
+
+# VS Code settings
+.vscode/
+
+# Temporary files
+*.tmp
