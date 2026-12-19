@@ -1,8 +1,8 @@
-#include "report.h"
-#include <stdio.h>
+#include "structures.h"
 #include <stdlib.h>
-#include <string.h>
+#include <ctype.h>
 
+// Stores parking history
 static struct ParkingLog history[MAX_HISTORY];
 static int historyCount = 0;
 
@@ -32,7 +32,12 @@ void loadParkingHistory(MYSQL *conn)
     result = mysql_store_result(conn);
 
     if (result == NULL)
+    {
+        if (mysql_field_count(conn) != 0)
+            printf("Failed to retrieve history: %s\n", mysql_error(conn));
+
         return;
+    }
 
     while ((row = mysql_fetch_row(result)) != NULL &&
            historyCount < MAX_HISTORY)
@@ -89,7 +94,7 @@ void displayParkingHistory(void)
         printf("Slot: %d\n", history[i].slotNo);
         printf("Entry: %s\n", history[i].entryTime);
         printf("Exit: %s\n", history[i].exitTime);
-        printf("Fee: %d\n", history[i].fee);
+        printf("Fee: Rs. %d\n", history[i].fee);
     }
 }
 
@@ -102,6 +107,9 @@ void searchVehicleHistory(void)
     printf("Enter vehicle number: ");
     scanf("%14s", vehicleNo);
 
+    for (i = 0; vehicleNo[i] != '\0'; i++)
+        vehicleNo[i] = toupper((unsigned char)vehicleNo[i]);
+
     for (i = 0; i < historyCount; i++)
     {
         if (strcmp(history[i].vehicleNo, vehicleNo) == 0)
@@ -111,16 +119,14 @@ void searchVehicleHistory(void)
             printf("Slot: %d\n", history[i].slotNo);
             printf("Entry: %s\n", history[i].entryTime);
             printf("Exit: %s\n", history[i].exitTime);
-            printf("Fee: %d\n", history[i].fee);
+            printf("Fee: Rs. %d\n", history[i].fee);
 
             found = 1;
         }
     }
 
     if (found == 0)
-    {
         printf("Vehicle not found.\n");
-    }
 }
 
 // Daily report
@@ -139,7 +145,7 @@ void dailyReport(void)
     {
         if (strncmp(history[i].exitTime, date, 10) == 0)
         {
-            printf("Vehicle: %s | Fee: %d\n",
+            printf("Vehicle: %s | Fee: Rs. %d\n",
                    history[i].vehicleNo,
                    history[i].fee);
 
@@ -149,7 +155,7 @@ void dailyReport(void)
     }
 
     printf("Transactions: %d\n", count);
-    printf("Daily revenue: %lld\n", total);
+    printf("Daily revenue: Rs. %lld\n", total);
 }
 
 // Revenue report
@@ -159,13 +165,11 @@ void revenueReport(void)
     long long total = 0;
 
     for (i = 0; i < historyCount; i++)
-    {
         total += history[i].fee;
-    }
 
     printf("\n===== REVENUE REPORT =====\n");
     printf("Loaded transactions: %d\n", historyCount);
-    printf("Loaded revenue: %lld\n", total);
+    printf("Loaded revenue: Rs. %lld\n", total);
 }
 
 // Vehicle type report
@@ -175,20 +179,14 @@ void vehicleTypeReport(void)
 
     for (i = 0; i < historyCount; i++)
     {
-        if (strcmp(history[i].vehicleType, "Car") == 0 ||
-            strcmp(history[i].vehicleType, "car") == 0)
-        {
+        if (strcmp(history[i].vehicleType, "CAR") == 0)
             cars++;
-        }
-        else if (strcmp(history[i].vehicleType, "Bike") == 0 ||
-                 strcmp(history[i].vehicleType, "bike") == 0)
-        {
+
+        else if (strcmp(history[i].vehicleType, "BIKE") == 0)
             bikes++;
-        }
+
         else
-        {
             others++;
-        }
     }
 
     printf("\n===== VEHICLE TYPE REPORT =====\n");
@@ -267,7 +265,12 @@ void reportsMenu(MYSQL *conn)
         printf("7. Back\n");
 
         printf("Enter choice: ");
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Invalid input.\n");
+            while (getchar() != '\n');
+            continue;
+        }
 
         switch (choice)
         {
@@ -293,7 +296,7 @@ void reportsMenu(MYSQL *conn)
 
             case 6:
                 quickSort(0, historyCount - 1);
-                printf("\nHistory sorted by fee.\n");
+                printf("\nHistory sorted by fee in ascending order.\n");
                 displayParkingHistory();
                 break;
 
